@@ -1,0 +1,250 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 007-create-categories-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: categories
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: description
+                  type: TEXT
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+        - createIndex:
+            tableName: categories
+            indexName: idx_categories_name
+            columns:
+              - column:
+                  name: name
+
+
+  - changeSet:
+      id: 008-create-brands-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: brands
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: description
+                  type: TEXT
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+        - createIndex:
+            tableName: brands
+            indexName: idx_brands_name
+            columns:
+              - column:
+                  name: name
+
+
+  - changeSet:
+      id: 009-create-products-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: products
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: product_code
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: name
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: category_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: brand_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: description
+                  type: TEXT
+
+              - column:
+                  name: cost_price
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: selling_price
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: quantity
+                  type: INT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: minimum_stock
+                  type: INT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: size
+                  type: VARCHAR(50)
+
+              - column:
+                  name: color
+                  type: VARCHAR(50)
+
+              - column:
+                  name: material
+                  type: VARCHAR(100)
+
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+        - addForeignKeyConstraint:
+            baseTableName: products
+            baseColumnNames: category_id
+            referencedTableName: categories
+            referencedColumnNames: id
+            constraintName: fk_products_category
+            onDelete: RESTRICT
+
+        - addForeignKeyConstraint:
+            baseTableName: products
+            baseColumnNames: brand_id
+            referencedTableName: brands
+            referencedColumnNames: id
+            constraintName: fk_products_brand
+            onDelete: RESTRICT
+
+        - createIndex:
+            tableName: products
+            indexName: idx_products_code
+            columns:
+              - column:
+                  name: product_code
+
+        - createIndex:
+            tableName: products
+            indexName: idx_products_name
+            columns:
+              - column:
+                  name: name
+
+        - createIndex:
+            tableName: products
+            indexName: idx_products_category
+            columns:
+              - column:
+                  name: category_id
+
+        - createIndex:
+            tableName: products
+            indexName: idx_products_brand
+            columns:
+              - column:
+                  name: brand_id
+
+        - createIndex:
+            tableName: products
+            indexName: idx_products_size
+            columns:
+              - column:
+                  name: size
+
+        - createIndex:
+            tableName: products
+            indexName: idx_products_color
+            columns:
+              - column:
+                  name: color

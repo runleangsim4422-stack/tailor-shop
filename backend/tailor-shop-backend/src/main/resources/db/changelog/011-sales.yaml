@@ -1,0 +1,236 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 019-create-sales-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: sales
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: invoice_number
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: customer_id
+                  type: BIGINT
+
+              - column:
+                  name: seller_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: subtotal
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: discount
+                  type: DECIMAL(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: tax
+                  type: DECIMAL(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: total
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: paid_amount
+                  type: DECIMAL(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: remaining_amount
+                  type: DECIMAL(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: payment_status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: sale_status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: sales
+            baseColumnNames: customer_id
+            referencedTableName: customers
+            referencedColumnNames: id
+            constraintName: fk_sales_customer
+            onDelete: SET NULL
+
+        - addForeignKeyConstraint:
+            baseTableName: sales
+            baseColumnNames: seller_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_sales_seller
+            onDelete: RESTRICT
+
+        - createIndex:
+            tableName: sales
+            indexName: idx_sales_invoice
+            columns:
+              - column:
+                  name: invoice_number
+
+        - createIndex:
+            tableName: sales
+            indexName: idx_sales_created_at
+            columns:
+              - column:
+                  name: created_at
+
+
+  - changeSet:
+      id: 020-create-sale-items-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: sale_items
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: sale_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: product_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: quantity
+                  type: INT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: unit_price
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: discount
+                  type: DECIMAL(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: subtotal
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: sale_items
+            baseColumnNames: sale_id
+            referencedTableName: sales
+            referencedColumnNames: id
+            constraintName: fk_sale_items_sale
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            baseTableName: sale_items
+            baseColumnNames: product_id
+            referencedTableName: products
+            referencedColumnNames: id
+            constraintName: fk_sale_items_product
+            onDelete: RESTRICT
+
+        - createIndex:
+            tableName: sale_items
+            indexName: idx_sale_items_sale
+            columns:
+              - column:
+                  name: sale_id
+
+        - createIndex:
+            tableName: sale_items
+            indexName: idx_sale_items_product
+            columns:
+              - column:
+                  name: product_id
+
+  - changeSet:
+      id: 030-add-audit-columns-to-sale-items
+      author: leangsim
+
+      changes:
+        - addColumn:
+            tableName: sale_items
+            columns:
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+  - changeSet:
+      id: 031-add-updated-at-to-sales
+      author: leangsim
+
+      changes:
+        - addColumn:
+            tableName: sales
+            columns:
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP

@@ -1,0 +1,86 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 022-create-expenses-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: expenses
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: expense_number
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: category
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: amount
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: description
+                  type: TEXT
+
+              - column:
+                  name: expense_date
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: payment_method
+                  type: VARCHAR(20)
+
+              - column:
+                  name: created_by
+                  type: BIGINT
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+        - createIndex:
+            tableName: expenses
+            indexName: idx_expenses_number
+            columns:
+              - column:
+                  name: expense_number
+
+        - createIndex:
+            tableName: expenses
+            indexName: idx_expenses_date
+            columns:
+              - column:
+                  name: expense_date
+
+        - createIndex:
+            tableName: expenses
+            indexName: idx_expenses_category
+            columns:
+              - column:
+                  name: category

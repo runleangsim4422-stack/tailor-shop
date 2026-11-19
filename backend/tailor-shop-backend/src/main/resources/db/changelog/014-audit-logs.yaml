@@ -1,0 +1,109 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 023-create-audit-logs-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: audit_logs
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: user_id
+                  type: BIGINT
+
+              - column:
+                  name: username
+                  type: VARCHAR(100)
+
+              - column:
+                  name: action
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: entity_name
+                  type: VARCHAR(100)
+
+              - column:
+                  name: entity_id
+                  type: BIGINT
+
+              - column:
+                  name: old_value
+                  type: TEXT
+
+              - column:
+                  name: new_value
+                  type: TEXT
+
+              - column:
+                  name: ip_address
+                  type: VARCHAR(50)
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: audit_logs
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_audit_logs_user
+            onDelete: SET NULL
+
+        - createIndex:
+            tableName: audit_logs
+            indexName: idx_audit_user
+            columns:
+              - column:
+                  name: user_id
+
+        - createIndex:
+            tableName: audit_logs
+            indexName: idx_audit_entity
+            columns:
+              - column:
+                  name: entity_name
+              - column:
+                  name: entity_id
+
+        - createIndex:
+            tableName: audit_logs
+            indexName: idx_audit_action
+            columns:
+              - column:
+                  name: action
+
+        - createIndex:
+            tableName: audit_logs
+            indexName: idx_audit_created_at
+            columns:
+              - column:
+                  name: created_at
+
+
+  - changeSet:
+      id: 024-add-updated-at-to-audit-logs
+      author: leangsim
+
+      changes:
+        - addColumn:
+            tableName: audit_logs
+            columns:
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP

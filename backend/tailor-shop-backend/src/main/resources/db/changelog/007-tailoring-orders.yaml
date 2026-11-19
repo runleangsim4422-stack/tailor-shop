@@ -1,0 +1,254 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 012-create-tailoring-orders-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: tailoring_orders
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: order_number
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: customer_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: tailor_id
+                  type: BIGINT
+
+              - column:
+                  name: measurement_id
+                  type: BIGINT
+
+              - column:
+                  name: garment_type
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: fabric_id
+                  type: BIGINT
+
+              - column:
+                  name: color
+                  type: VARCHAR(50)
+
+              - column:
+                  name: style
+                  type: VARCHAR(100)
+
+              - column:
+                  name: description
+                  type: TEXT
+
+              - column:
+                  name: quantity
+                  type: INT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: unit_price
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: total_price
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: deposit
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: remaining_amount
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: deadline
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: priority
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: note
+                  type: TEXT
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+        - addForeignKeyConstraint:
+            baseTableName: tailoring_orders
+            baseColumnNames: customer_id
+            referencedTableName: customers
+            referencedColumnNames: id
+            constraintName: fk_orders_customer
+            onDelete: RESTRICT
+
+        - addForeignKeyConstraint:
+            baseTableName: tailoring_orders
+            baseColumnNames: tailor_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_orders_tailor
+            onDelete: SET NULL
+
+        - addForeignKeyConstraint:
+            baseTableName: tailoring_orders
+            baseColumnNames: measurement_id
+            referencedTableName: measurements
+            referencedColumnNames: id
+            constraintName: fk_orders_measurement
+            onDelete: SET NULL
+
+        - createIndex:
+            tableName: tailoring_orders
+            indexName: idx_orders_number
+            columns:
+              - column:
+                  name: order_number
+
+        - createIndex:
+            tableName: tailoring_orders
+            indexName: idx_orders_status
+            columns:
+              - column:
+                  name: status
+
+        - createIndex:
+            tableName: tailoring_orders
+            indexName: idx_orders_deadline
+            columns:
+              - column:
+                  name: deadline
+
+
+  - changeSet:
+      id: 013-create-tailoring-order-status-history
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: tailoring_order_status_history
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: tailoring_order_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: old_status
+                  type: VARCHAR(20)
+
+              - column:
+                  name: new_status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: changed_by
+                  type: BIGINT
+
+              - column:
+                  name: note
+                  type: TEXT
+
+              - column:
+                  name: changed_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: tailoring_order_status_history
+            baseColumnNames: tailoring_order_id
+            referencedTableName: tailoring_orders
+            referencedColumnNames: id
+            constraintName: fk_status_history_order
+            onDelete: CASCADE
+
+        - createIndex:
+            tableName: tailoring_order_status_history
+            indexName: idx_status_history_order
+            columns:
+              - column:
+                  name: tailoring_order_id
+
+        - createIndex:
+            tableName: tailoring_order_status_history
+            indexName: idx_status_history_changed_at
+            columns:
+              - column:
+                  name: changed_at
+
+  - changeSet:
+      id: 032-add-audit-columns-to-tailoring-order-status-history
+      author: leangsim
+
+      changes:
+        - addColumn:
+            tableName: tailoring_order_status_history
+            columns:
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP

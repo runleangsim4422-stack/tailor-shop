@@ -1,0 +1,86 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 006-create-customers-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: customers
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: customer_code
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: phone
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: email
+                  type: VARCHAR(100)
+
+              - column:
+                  name: address
+                  type: TEXT
+
+              - column:
+                  name: gender
+                  type: VARCHAR(10)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: note
+                  type: TEXT
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+        - createIndex:
+            tableName: customers
+            indexName: idx_customers_code
+            columns:
+              - column:
+                  name: customer_code
+
+        - createIndex:
+            tableName: customers
+            indexName: idx_customers_phone
+            columns:
+              - column:
+                  name: phone
+
+        - createIndex:
+            tableName: customers
+            indexName: idx_customers_name
+            columns:
+              - column:
+                  name: name

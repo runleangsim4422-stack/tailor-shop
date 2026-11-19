@@ -1,0 +1,234 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 017-create-purchases-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: purchases
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: purchase_number
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: supplier_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: subtotal
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: discount
+                  type: DECIMAL(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: total
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: paid_amount
+                  type: DECIMAL(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: remaining_amount
+                  type: DECIMAL(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: payment_status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: purchase_status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: purchase_date
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_by
+                  type: BIGINT
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: purchases
+            baseColumnNames: supplier_id
+            referencedTableName: suppliers
+            referencedColumnNames: id
+            constraintName: fk_purchases_supplier
+            onDelete: RESTRICT
+
+        - createIndex:
+            tableName: purchases
+            indexName: idx_purchases_number
+            columns:
+              - column:
+                  name: purchase_number
+
+        - createIndex:
+            tableName: purchases
+            indexName: idx_purchases_supplier
+            columns:
+              - column:
+                  name: supplier_id
+
+        - createIndex:
+            tableName: purchases
+            indexName: idx_purchases_date
+            columns:
+              - column:
+                  name: purchase_date
+
+
+  - changeSet:
+      id: 018-create-purchase-items-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: purchase_items
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: purchase_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: product_id
+                  type: BIGINT
+
+              - column:
+                  name: fabric_id
+                  type: BIGINT
+
+              - column:
+                  name: quantity
+                  type: INT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: unit_cost
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: subtotal
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: purchase_items
+            baseColumnNames: purchase_id
+            referencedTableName: purchases
+            referencedColumnNames: id
+            constraintName: fk_purchase_items_purchase
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            baseTableName: purchase_items
+            baseColumnNames: product_id
+            referencedTableName: products
+            referencedColumnNames: id
+            constraintName: fk_purchase_items_product
+            onDelete: RESTRICT
+
+        - addForeignKeyConstraint:
+            baseTableName: purchase_items
+            baseColumnNames: fabric_id
+            referencedTableName: fabrics
+            referencedColumnNames: id
+            constraintName: fk_purchase_items_fabric
+            onDelete: RESTRICT
+
+        - createIndex:
+            tableName: purchase_items
+            indexName: idx_purchase_items_purchase
+            columns:
+              - column:
+                  name: purchase_id
+
+
+  # ==========================================================
+  # Add missing audit columns required by JPA entity
+  # ==========================================================
+
+  - changeSet:
+      id: 028-add-audit-columns-to-purchase-items
+      author: leangsim
+
+      changes:
+        - addColumn:
+            tableName: purchase_items
+            columns:
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+  - changeSet:
+      id: 029-add-updated-at-to-purchases
+      author: leangsim
+
+      changes:
+        - addColumn:
+            tableName: purchases
+            columns:
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP

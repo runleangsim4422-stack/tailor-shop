@@ -1,0 +1,138 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 011-create-measurements-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: measurements
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: customer_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: measurement_name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: shoulder_width
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: chest
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: waist
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: hip
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: neck
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: sleeve_length
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: shirt_length
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: armhole
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: bicep
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: wrist
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: pants_waist
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: pants_hip
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: pants_length
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: thigh
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: knee
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: bottom
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: inseam
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: rise
+                  type: DECIMAL(10,2)
+
+              - column:
+                  name: note
+                  type: TEXT
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+
+        - addForeignKeyConstraint:
+            baseTableName: measurements
+            baseColumnNames: customer_id
+            referencedTableName: customers
+            referencedColumnNames: id
+            constraintName: fk_measurements_customer
+            onDelete: CASCADE
+
+        - createIndex:
+            tableName: measurements
+            indexName: idx_measurements_customer
+            columns:
+              - column:
+                  name: customer_id
+
+        - createIndex:
+            tableName: measurements
+            indexName: idx_measurements_name
+            columns:
+              - column:
+                  name: measurement_name

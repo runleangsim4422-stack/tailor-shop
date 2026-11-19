@@ -1,0 +1,44 @@
+# Build
+target/
+*.jar
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+*.local
+
+# Logs
+*.log
+logs/
+
+# Maven Wrapper
+# Keep .mvn/, mvnw and mvnw.cmd
+
+# Test
+**/test-classes/
+
+# Node
+node_modules/
+
+# Git
+.git/
+
+# Spring Boot
+*.h2.db
+*.log.jdbc
+
+# Temporary
+*.tmp
+*.bak

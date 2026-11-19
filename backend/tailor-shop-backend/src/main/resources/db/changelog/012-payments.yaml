@@ -1,0 +1,127 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 021-create-payments-table
+      author: leangsim
+
+      changes:
+        - createTable:
+            tableName: payments
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: payment_number
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: reference_type
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: reference_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: payment_method
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: amount
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: note
+                  type: TEXT
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_by
+                  type: BIGINT
+
+              - column:
+                  name: sale_id
+                  type: BIGINT
+
+              - column:
+                  name: tailoring_order_id
+                  type: BIGINT
+
+        - addForeignKeyConstraint:
+            baseTableName: payments
+            baseColumnNames: sale_id
+            referencedTableName: sales
+            referencedColumnNames: id
+            constraintName: fk_payments_sale
+            onDelete: SET NULL
+
+        - addForeignKeyConstraint:
+            baseTableName: payments
+            baseColumnNames: tailoring_order_id
+            referencedTableName: tailoring_orders
+            referencedColumnNames: id
+            constraintName: fk_payments_order
+            onDelete: SET NULL
+
+        - createIndex:
+            tableName: payments
+            indexName: idx_payments_reference
+            columns:
+              - column:
+                  name: reference_type
+              - column:
+                  name: reference_id
+
+        - createIndex:
+            tableName: payments
+            indexName: idx_payments_sale
+            columns:
+              - column:
+                  name: sale_id
+
+        - createIndex:
+            tableName: payments
+            indexName: idx_payments_order
+            columns:
+              - column:
+                  name: tailoring_order_id
+
+
+  # ==========================================================
+  # Add missing updated_at required by JPA entity
+  # ==========================================================
+
+  - changeSet:
+      id: 027-add-updated-at-to-payments
+      author: leangsim
+
+      changes:
+        - addColumn:
+            tableName: payments
+            columns:
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP

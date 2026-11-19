@@ -1,0 +1,13 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 034-add-product-image-url
+      author: leangsim
+
+      changes:
+        - addColumn:
+            tableName: products
+            columns:
+              - column:
+                  name: image_url
+                  type: VARCHAR(500)
