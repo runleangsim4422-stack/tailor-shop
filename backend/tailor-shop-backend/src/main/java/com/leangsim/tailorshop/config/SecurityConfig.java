@@ -49,27 +49,33 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
 
+                // Enable CORS
                 .cors(cors ->
                         cors.configurationSource(corsConfigurationSource())
                 )
 
+                // Stateless Session
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
                         )
                 )
 
+                // Authorization Rules
                 .authorizeHttpRequests(auth -> auth
 
+                        // Allow CORS Preflight Requests
                         .requestMatchers(
                                 HttpMethod.OPTIONS,
                                 "/**"
                         ).permitAll()
 
+                        // Public Authentication Endpoints
                         .requestMatchers(
                                 "/api/v1/auth/**"
                         ).permitAll()
 
+                        // Public Endpoints
                         .requestMatchers(
                                 "/actuator/health",
                                 "/actuator/info",
@@ -79,6 +85,7 @@ public class SecurityConfig {
                                 "/error"
                         ).permitAll()
 
+                        // Admin Only
                         .requestMatchers(
                                 "/api/v1/users/**"
                         ).hasRole("ADMIN")
@@ -91,29 +98,37 @@ public class SecurityConfig {
                                 "/api/v1/roles/**"
                         ).hasRole("ADMIN")
 
-                        // USER-only endpoints (customer tailoring orders)
+                        // User Only
                         .requestMatchers(
                                 "/api/v1/my/**"
                         ).hasRole("USER")
 
-                        // លុប order បានតែ ADMIN និង MANAGER (ត្រូវនៅមុន rule orders ទូទៅ)
+                        // Delete Orders: Admin and Manager
                         .requestMatchers(
                                 HttpMethod.DELETE,
                                 "/api/v1/orders/**"
                         ).hasAnyRole("ADMIN", "MANAGER")
 
-                        // staff-only endpoints (USER cannot read these)
+                        // Staff Only
                         .requestMatchers(
                                 "/api/v1/orders/**",
                                 "/api/v1/customers/**",
                                 "/api/v1/measurements/**"
-                        ).hasAnyRole("ADMIN", "SELLER", "MANAGER", "TAILOR", "CASHIER")
+                        ).hasAnyRole(
+                                "ADMIN",
+                                "SELLER",
+                                "MANAGER",
+                                "TAILOR",
+                                "CASHIER"
+                        )
 
+                        // All Other Requests Require Authentication
                         .anyRequest().authenticated()
                 )
 
                 .authenticationProvider(authenticationProvider())
 
+                // JWT Authentication Filter
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
@@ -149,22 +164,26 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    // CORS Configuration
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration =
                 new CorsConfiguration();
 
-        configuration.setAllowedOriginPatterns(
+        // Allowed Origins
+        configuration.setAllowedOrigins(
                 Arrays.asList(
-                        "http://localhost:*",
-                        "http://127.0.0.1:*",
-                        "http://[::1]:*",
-                        "http://192.168.*:*",
-                        "http://10.*:*"
+                        // Local Development
+                        "http://localhost:5173",
+                        "http://127.0.0.1:5173",
+
+                        // Production - Render Frontend
+                        "https://tailor-shop-admin.onrender.com"
                 )
         );
 
+        // Allowed HTTP Methods
         configuration.setAllowedMethods(
                 Arrays.asList(
                         "GET",
@@ -176,16 +195,20 @@ public class SecurityConfig {
                 )
         );
 
+        // Allowed Headers
         configuration.setAllowedHeaders(
                 List.of("*")
         );
 
+        // Expose Authorization Header
         configuration.setExposedHeaders(
                 List.of("Authorization")
         );
 
+        // Allow Credentials
         configuration.setAllowCredentials(true);
 
+        // Cache Preflight Response
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source =
